@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Xeo</string>
+    <string name="app_name">Tiger X360</string>
 
     <!-- Activity labels -->
     <string name="activity_label_gpu_trace_viewer">GPU Trace Viewer</string>
@@ -20,7 +20,7 @@
 
     <!-- Errors -->
     <string name="error_cannot_open_file">Cannot open selected file.</string>
-    <string name="error_vulkan_not_supported">This device does not support Vulkan 1.0, which is required by Xeo.</string>
+    <string name="error_vulkan_not_supported">This device does not support Vulkan 1.0, which is required by Tiger X360.</string>
 
     <!-- Emulator menu (in-game overlay) -->
     <string name="emulator_menu_title">Emulator Menu</string>
@@ -33,4 +33,40 @@
     <string name="savestate_load_failed">Failed to Load Save State from Slot %1$d</string>
     <string name="savestate_not_found">No Save State found in Slot %1$d</string>
     <string name="fatal_error_prefix">Fatal Error: %1$s</string>
+
+    <!-- ===== Tiger X360: tela inicial ===== -->
+    <string name="tiger_tab_game">Jogo</string>
+    <string name="tiger_tab_settings">Ajustes</string>
+    <string name="tiger_card_game">Meu jogo</string>
+    <string name="tiger_card_performance">Desempenho</string>
+    <string name="tiger_card_folder">Arquivo do jogo</string>
+    <string name="tiger_card_credits">Créditos</string>
+    <string name="tiger_no_game">Nenhum jogo escolhido</string>
+    <string name="tiger_no_game_summary">Toque em Escolher jogo e selecione o .iso, .xex ou .zar que está no seu celular.</string>
+    <string name="tiger_summary_fmt">%1$s · %2$s · VSync %3$s</string>
+    <string name="tiger_btn_pick">Escolher jogo</string>
+    <string name="tiger_btn_play">Jogar</string>
+    <string name="tiger_btn_change">Trocar</string>
+    <string name="tiger_folder_none">O jogo não vai dentro do app. Copie a sua própria cópia para o celular (por exemplo na pasta Download) e escolha o arquivo aqui.</string>
+    <string name="tiger_stat_resolution">Resolução</string>
+    <string name="tiger_stat_fps">Limite FPS</string>
+    <string name="tiger_stat_vsync">VSync</string>
+    <string name="tiger_unlimited">Livre</string>
+    <string name="tiger_on">On</string>
+    <string name="tiger_off">Off</string>
+    <string name="tiger_perf_hint">Toque num círculo para mudar. Vale na próxima vez que o jogo abrir.</string>
+    <string name="tiger_credit_author">Tiger X360 por TigerGames2 (Luiz)</string>
+    <string name="tiger_credit_xenia">Emulador: Xenia Canary (BSD-3)</string>
+    <string name="tiger_credit_xeo">Port Android: Xeo (BSD-3)</string>
+    <string name="tiger_set_autostart">Abrir o jogo direto ao iniciar o app</string>
+    <string name="tiger_set_autostart_hint">Quando ligado, o app pula esta tela e abre o jogo escolhido. Para voltar aqui, saia do jogo pelo menu.</string>
+    <string name="tiger_set_storage">Permitir acesso aos arquivos</string>
+    <string name="tiger_set_library">Biblioteca completa de jogos</string>
+    <string name="tiger_set_advanced">Ajustes avançados do emulador</string>
+    <string name="tiger_set_licenses">Licenças de código aberto</string>
+    <string name="tiger_version_fmt">Versão %1$s · Não afiliado à Microsoft. Xbox e Xbox 360 são marcas da Microsoft.</string>
+    <string name="tiger_storage_needed">Para o emulador ler o jogo, permita o acesso a todos os arquivos.</string>
+    <string name="tiger_storage_ok">O acesso aos arquivos já está liberado.</string>
+    <string name="tiger_game_missing">Não achei o arquivo do jogo. Escolha de novo.</string>
+    <string name="tiger_close">Fechar</string>
 </resources>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ícone do Tiger X360: um "X" amarelo com listras de tigre. Arte própria. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- anel -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF4FC3F7"
+        android:strokeWidth="3"
+        android:pathData="M54,22 A32,32 0 1,1 53.99,22 Z" />
+    <!-- X: duas barras -->
+    <path android:fillColor="#FFFFC928" android:pathData="M36,30 L46,30 L78,78 L68,78 Z" />
+    <path android:fillColor="#FFFF8A1F" android:pathData="M68,30 L78,30 L46,78 L36,78 Z" />
+    <!-- listras de tigre (cortes escuros) -->
+    <path android:fillColor="#FF0A1A36" android:pathData="M41,38 L47,36 L46,40 Z" />
+    <path android:fillColor="#FF0A1A36" android:pathData="M60,62 L67,60 L65,65 Z" />
+    <path android:fillColor="#FF0A1A36" android:pathData="M69,40 L74,36 L73,42 Z" />
+    <path android:fillColor="#FF0A1A36" android:pathData="M42,66 L48,64 L44,70 Z" />
+</vector>

@@ -1,4 +1,4 @@
-name: Xeo Android CI
+name: Tiger X360 Android CI
 
 on:
   push:
@@ -44,6 +44,9 @@ jobs:
 
       - name: Symlink src/ and third_party/
         run: bash setup.sh
+
+      - name: Gerar licenses.txt (licenças de código aberto)
+        run: bash tools/gerar_licencas.sh
 
       - name: Compile SPIR-V Shaders
         run: |
@@ -98,7 +101,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: xeo-release-${{ github.sha }}
+          name: tiger-x360-apk-${{ github.sha }}
           path: app/build/outputs/apk/release/
           if-no-files-found: error
           retention-days: 14
@@ -106,7 +109,7 @@ jobs:
       - name: Upload release symbols
         uses: actions/upload-artifact@v4
         with:
-          name: xeo-symbols-${{ github.sha }}
+          name: tiger-x360-symbols-${{ github.sha }}
           path: app/build/intermediates/merged_native_libs/release/
           retention-days: 14
         continue-on-error: true

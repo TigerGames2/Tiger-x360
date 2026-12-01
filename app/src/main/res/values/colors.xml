@@ -7,4 +7,15 @@
     <color name="black">#FF000000</color>
     <color name="surface_dark">#FF121212</color>
     <color name="ic_launcher_background">#00000000</color>
+    <!-- Tiger X360: cores da tela inicial -->
+    <color name="tiger_bg_top">#FF0A1A36</color>
+    <color name="tiger_bg_bottom">#FF06101F</color>
+    <color name="tiger_card">#CC12264A</color>
+    <color name="tiger_card_stroke">#3364B5F6</color>
+    <color name="tiger_yellow">#FFFFC928</color>
+    <color name="tiger_orange">#FFFF8A1F</color>
+    <color name="tiger_cyan">#FF4FC3F7</color>
+    <color name="tiger_text">#FFFFFFFF</color>
+    <color name="tiger_text_muted">#FF9DB0CF</color>
+    <color name="tiger_chip">#FF1C3560</color>
 </resources>

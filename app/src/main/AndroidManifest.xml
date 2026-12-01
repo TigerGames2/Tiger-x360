@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Vulkan 1.0 required (API 24+) -->
     <uses-feature
@@ -17,6 +18,9 @@
     <!-- API 33+ uses granular media permissions instead -->
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <!-- Android 11+: acesso a todos os arquivos, para o emulador ler a ISO direto do armazenamento -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
+        tools:ignore="ScopedStorage" />
 
     <!-- Guest networking (Xbox Live stubs, etc.) -->
     <uses-permission android:name="android.permission.INTERNET" />
@@ -37,16 +41,25 @@
         android:hardwareAccelerated="true"
         android:theme="@style/Theme.Xeo">
 
-        <!-- Main launcher: game library browser -->
+        <!-- Tela inicial do Tiger X360 (abas Jogo e Ajustes) -->
+        <activity
+            android:name=".ui.HomeActivity"
+            android:exported="true"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize"
+            android:theme="@style/Theme.Tiger.Home">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Biblioteca completa (tela original do Xeo), aberta pela aba Ajustes -->
         <activity
             android:name=".ui.MainActivity"
             android:exported="true"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:windowSoftInputMode="adjustNothing">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
             <!-- Allow opening .iso, .xex files directly -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

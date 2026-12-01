@@ -1,0 +1,32 @@
+==============================================================
+ Tiger X360 — Licenças de código aberto
+==============================================================
+
+O Tiger X360 é um app de código aberto feito por TigerGames2 (Luiz),
+baseado no Xeo (port Android do Xenia Canary, o emulador de Xbox 360).
+
+Código-fonte completo deste app:
+  https://github.com/TigerGames2/tiger-x360
+
+Nenhum jogo, BIOS ou arquivo do console vem dentro deste app.
+Use apenas cópias de jogos que você mesmo possui.
+
+Xbox e Xbox 360 são marcas registradas da Microsoft Corporation.
+Este app não é afiliado nem endossado pela Microsoft.
+
+Abaixo estão os projetos de código aberto usados e o texto das
+licenças de cada um, como essas licenças exigem.
+
+Resumo:
+  - Xenia Canary ............ BSD 3-Clause (núcleo do emulador)
+  - Xeo ..................... BSD 3-Clause (port para Android)
+  - Bibliotecas do Xenia .... várias (MIT, BSD, Apache 2.0, zlib,
+                              Boost, LGPL 2.1, domínio público);
+                              lista e textos completos mais abaixo
+  - mspack .................. LGPL 2.1. Ela é compilada dentro de
+                              libxeo.so. Como todo o código-fonte do
+                              app é público (link acima), você pode
+                              recompilar o app com outra versão dela.
+  - AndroidX e Material ..... Apache 2.0 (Google)
+  - Ícones Material Design .. Apache 2.0 (Google)
+

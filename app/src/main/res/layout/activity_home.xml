@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Tela inicial do Tiger X360 (modo deitado).
+  Topo: abas "Jogo" e "Ajustes" + relógio.
+  Aba Jogo: 4 cartões lado a lado (Jogo, Desempenho, Pasta do jogo, Créditos).
+  Aba Ajustes: opções do app e licenças.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:paddingStart="28dp"
+    android:paddingTop="16dp"
+    android:paddingEnd="28dp"
+    android:paddingBottom="16dp">
+
+    <!-- ===== Barra do topo ===== -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/tab_game"
+            style="@style/Tiger.Tab"
+            android:text="@string/tiger_tab_game" />
+
+        <TextView
+            android:id="@+id/tab_settings"
+            style="@style/Tiger.Tab"
+            android:layout_marginStart="28dp"
+            android:text="@string/tiger_tab_settings" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <TextClock
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:format12Hour="HH:mm"
+            android:format24Hour="HH:mm"
+            android:textColor="@color/tiger_text"
+            android:textSize="22sp" />
+    </LinearLayout>
+
+    <!-- ===== Aba JOGO ===== -->
+    <LinearLayout
+        android:id="@+id/page_game"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="14dp"
+        android:layout_weight="1"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <!-- Cartão 1: o jogo -->
+        <LinearLayout
+            style="@style/Tiger.Card"
+            android:layout_weight="1.3">
+
+            <LinearLayout style="@style/Tiger.CardHeader">
+                <ImageView
+                    style="@style/Tiger.CardIcon"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_tiger_play" />
+                <TextView
+                    style="@style/Tiger.CardTitle"
+                    android:text="@string/tiger_card_game" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/game_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textColor="@color/tiger_text"
+                android:textSize="30sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/game_summary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/tiger_text_muted"
+                android:textSize="15sp" />
+
+            <Space
+                android:layout_width="1dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_main"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:backgroundTint="@color/tiger_yellow"
+                android:textAllCaps="false"
+                android:textColor="@color/black"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                app:cornerRadius="28dp" />
+        </LinearLayout>
+
+        <!-- Cartão 2: desempenho -->
+        <LinearLayout
+            style="@style/Tiger.Card"
+            android:layout_weight="1.4">
+
+            <LinearLayout style="@style/Tiger.CardHeader">
+                <ImageView
+                    style="@style/Tiger.CardIcon"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_tiger_speed" />
+                <TextView
+                    style="@style/Tiger.CardTitle"
+                    android:text="@string/tiger_card_performance" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <include
+                    android:id="@+id/stat_resolution"
+                    layout="@layout/item_tiger_stat" />
+
+                <include
+                    android:id="@+id/stat_fps"
+                    layout="@layout/item_tiger_stat" />
+
+                <include
+                    android:id="@+id/stat_vsync"
+                    layout="@layout/item_tiger_stat" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="@string/tiger_perf_hint"
+                android:textColor="@color/tiger_text_muted"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- Cartão 3: pasta do jogo -->
+        <LinearLayout
+            style="@style/Tiger.Card"
+            android:layout_weight="1">
+
+            <LinearLayout style="@style/Tiger.CardHeader">
+                <ImageView
+                    style="@style/Tiger.CardIcon"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_tiger_folder" />
+                <TextView
+                    style="@style/Tiger.CardTitle"
+                    android:text="@string/tiger_card_folder" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/folder_text"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="10dp"
+                android:layout_weight="1"
+                android:ellipsize="middle"
+                android:textColor="@color/tiger_text_muted"
+                android:textSize="15sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_folder"
+                android:layout_width="wrap_content"
+                android:layout_height="52dp"
+                android:backgroundTint="@color/tiger_chip"
+                android:paddingStart="28dp"
+                android:paddingEnd="28dp"
+                android:textAllCaps="false"
+                android:textColor="@color/tiger_text"
+                android:textSize="17sp"
+                app:cornerRadius="26dp" />
+        </LinearLayout>
+
+        <!-- Cartão 4: créditos -->
+        <LinearLayout
+            style="@style/Tiger.Card"
+            android:layout_marginEnd="0dp"
+            android:layout_weight="1">
+
+            <LinearLayout style="@style/Tiger.CardHeader">
+                <ImageView
+                    style="@style/Tiger.CardIcon"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_tiger_star" />
+                <TextView
+                    style="@style/Tiger.CardTitle"
+                    android:text="@string/tiger_card_credits" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/Tiger.Credit"
+                android:layout_marginTop="12dp"
+                android:text="@string/tiger_credit_author" />
+
+            <TextView
+                style="@style/Tiger.Credit"
+                android:text="@string/tiger_credit_xenia" />
+
+            <TextView
+                style="@style/Tiger.Credit"
+                android:text="@string/tiger_credit_xeo" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- ===== Aba AJUSTES ===== -->
+    <ScrollView
+        android:id="@+id/page_settings"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="14dp"
+        android:layout_weight="1"
+        android:visibility="gone">
+
+        <LinearLayout
+            style="@style/Tiger.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="0dp">
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/switch_autostart"
+                style="@style/Tiger.Switch"
+                android:text="@string/tiger_set_autostart" />
+
+            <TextView
+                style="@style/Tiger.Hint"
+                android:text="@string/tiger_set_autostart_hint" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_storage"
+                style="@style/Tiger.SettingsButton"
+                android:text="@string/tiger_set_storage" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_library"
+                style="@style/Tiger.SettingsButton"
+                android:text="@string/tiger_set_library" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_advanced"
+                style="@style/Tiger.SettingsButton"
+                android:text="@string/tiger_set_advanced" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_licenses"
+                style="@style/Tiger.SettingsButton"
+                android:text="@string/tiger_set_licenses" />
+
+            <TextView
+                android:id="@+id/version_text"
+                style="@style/Tiger.Hint"
+                android:layout_marginTop="16dp" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

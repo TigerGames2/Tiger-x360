@@ -1,0 +1,147 @@
+==============================================================
+ Tiger X360 — Licenças de código aberto
+==============================================================
+
+O Tiger X360 é um app de código aberto feito por TigerGames2 (Luiz),
+baseado no Xeo (port Android do Xenia Canary, o emulador de Xbox 360).
+
+Código-fonte completo deste app:
+  https://github.com/TigerGames2/tiger-x360
+
+Nenhum jogo, BIOS ou arquivo do console vem dentro deste app.
+Use apenas cópias de jogos que você mesmo possui.
+
+Xbox e Xbox 360 são marcas registradas da Microsoft Corporation.
+Este app não é afiliado nem endossado pela Microsoft.
+
+Abaixo estão os projetos de código aberto usados e o texto das
+licenças de cada um, como essas licenças exigem.
+
+Resumo:
+  - Xenia Canary ............ BSD 3-Clause (núcleo do emulador)
+  - Xeo ..................... BSD 3-Clause (port para Android)
+  - Bibliotecas do Xenia .... várias (MIT, BSD, Apache 2.0, zlib,
+                              Boost, LGPL 2.1, domínio público);
+                              lista e textos completos mais abaixo
+  - mspack .................. LGPL 2.1. Ela é compilada dentro de
+                              libxeo.so. Como todo o código-fonte do
+                              app é público (link acima), você pode
+                              recompilar o app com outra versão dela.
+  - AndroidX e Material ..... Apache 2.0 (Google)
+  - Ícones Material Design .. Apache 2.0 (Google)
+
+
+
+============================================================
+ Xenia Canary e Xeo — BSD 3-Clause
+============================================================
+
+BSD 3-Clause License
+
+Copyright (c) 2026, Aarvsn
+Copyright (c) 2013, Ben Vanik and Xenia contributors
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors
+   may be used to endorse or promote products derived from this software
+   without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+============================================================
+ Lista de bibliotecas de terceiros (NOTICE.md do Xeo)
+============================================================
+
+# Xeo — Third-Party Notices
+
+Xeo is an Android port of [Xenia Canary](https://github.com/xenia-canary/xenia-canary),
+the open-source Xbox 360 emulator. The full upstream license text is reproduced
+in [LICENSE](LICENSE) (BSD 3-Clause).
+
+## Upstream projects
+
+| Project                                | License         | Used for                                  |
+| -------------------------------------- | --------------- | ----------------------------------------- |
+| xenia-canary/xenia-canary              | BSD 3-Clause    | Xbox 360 emulator core (submodule)        |
+
+## Third-party libraries vendored via `xenia-upstream/third_party/`
+
+The native `libxeo.so` is statically linked against the following third-party
+libraries. Each subdirectory under `xenia-upstream/third_party/` contains the
+upstream source and its own license file.
+
+| Library                | License              | Purpose                                  |
+| ---------------------- | -------------------- | ---------------------------------------- |
+| capstone               | BSD 3-Clause         | Disassembler (x64 JIT trace output)      |
+| cpptoml                | MIT                  | TOML config reader (legacy path)         |
+| cxxopts                | MIT                  | Command-line option parser               |
+| date                   | MIT                  | Howard Hinnant's date/time library       |
+| dxbc                   | MIT                  | DXBC container reader                    |
+| FFmpeg / ffmpeg-xenia  | LGPL 2.1+            | Audio/video decoding (stubbed on Android)|
+| fmt                    | MIT                  | C++ formatting library                   |
+| glslang                | BSD 3-Clause         | GLSL → SPIR-V frontend                   |
+| half                   | MIT                  | IEEE 754 half-precision float type       |
+| imgui                  | MIT                  | In-emulator overlay UI                   |
+| LLVM (subset)          | Apache 2.0 + LLVM    | Header-only intrinsics                   |
+| microprofile           | Unlicense            | Lightweight CPU/GPU profiler             |
+| mspack                 | LGPL 2.1             | XEX LZX decompression                    |
+| aes_128                | Public Domain        | AES-128 crypto (kernel)                  |
+| pugixml                | MIT                  | XML parser (used by zarchive)            |
+| rapidjson              | MIT + BSD            | JSON parser                              |
+| SDL2                   | zlib                 | Stubbed out on Android                   |
+| snappy                 | BSD 3-Clause         | Compression (GPU trace system)           |
+| SPIRV-Tools            | Apache 2.0           | SPIR-V optimiser/validation              |
+| stb                    | Public Domain        | Image loading helpers                    |
+| tomliplus              | MIT                  | TOML config reader (modern path)         |
+| utfcpp                 | Boost 1.0            | UTF-8 / UTF-16 conversion                |
+| Vulkan-Headers         | Apache 2.0           | Vulkan API headers                       |
+| VulkanMemoryAllocator  | MIT                  | Vulkan memory allocator                  |
+| xbyak                  | BSD 3-Clause         | x86 JIT assembler (x64 backend)          |
+| xbyak_aarch64          | BSD 3-Clause         | ARM64 JIT assembler (arm64 backend)      |
+| xxhash                 | BSD 2-Clause         | Fast non-cryptographic hash              |
+| zarchive               | BSD 3-Clause         | Zarchive reader                          |
+| zlib-ng                | zlib                 | Compression (vendored header)            |
+| zstd                   | BSD 3-Clause + GPLv2 | Zstandard compression                    |
+
+## AndroidX & Material libraries (APK dependencies)
+
+These libraries are linked dynamically from Google's Maven repository and
+ship inside the APK as separate DEX entries / resources.
+
+| Library                                   | License          |
+| ----------------------------------------- | ---------------- |
+| androidx.appcompat:appcompat              | Apache 2.0       |
+| androidx.constraintlayout:constraintlayout | Apache 2.0       |
+| androidx.documentfile:documentfile         | Apache 2.0       |
+| androidx.preference:preference             | Apache 2.0       |
+| androidx.recyclerview:recyclerview         | Apache 2.0       |
+| com.google.android.material:material      | Apache 2.0       |
+
+## Trademarks
+
+Xbox, Xbox 360, and related marks are trademarks of Microsoft Corporation.
+Xeo is not affiliated with or endorsed by Microsoft Corporation. Xeo is an
+independent research project intended for use with legally-dumped game
+software that you own.
+
+(xenia-upstream/third_party não encontrado: rode setup.sh antes)

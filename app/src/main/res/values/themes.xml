@@ -26,4 +26,17 @@
         <item name="windowNoTitle">true</item>
         <item name="android:windowFullscreen">true</item>
     </style>
+
+    <!-- Tela inicial do Tiger X360: tela cheia, fundo azul escuro -->
+    <style name="Theme.Tiger.Home" parent="Theme.MaterialComponents.NoActionBar">
+        <item name="colorPrimary">@color/tiger_yellow</item>
+        <item name="colorPrimaryVariant">@color/tiger_orange</item>
+        <item name="colorOnPrimary">@color/black</item>
+        <item name="colorSecondary">@color/tiger_cyan</item>
+        <item name="colorOnSecondary">@color/black</item>
+        <item name="android:windowBackground">@drawable/tiger_bg</item>
+        <item name="android:statusBarColor">@color/tiger_bg_top</item>
+        <item name="android:navigationBarColor">@color/tiger_bg_bottom</item>
+        <item name="android:windowFullscreen">true</item>
+    </style>
 </resources>
