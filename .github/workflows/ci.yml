@@ -78,6 +78,9 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          # O pacote antigo "tools" não existe mais no sdkmanager e quebrava o build.
+          packages: 'platform-tools'
 
       - name: Install NDK and CMake
         run: |
@@ -146,6 +149,9 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          # O pacote antigo "tools" não existe mais no sdkmanager e quebrava o build.
+          packages: 'platform-tools'
 
       - name: Run lint
         run: |
