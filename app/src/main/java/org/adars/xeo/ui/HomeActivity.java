@@ -140,7 +140,7 @@ public class HomeActivity extends AppCompatActivity {
         // Lançamento direto: se o usuário ligou a opção e já escolheu um jogo,
         // abre o jogo assim que o app é aberto (só na primeira vez, não ao girar a tela).
         if (savedInstanceState == null
-                && mPrefs.getBoolean(KEY_AUTOSTART, false)
+                && mPrefs.getBoolean(KEY_AUTOSTART, BuildConfig.TIGER_AUTOSTART_PADRAO)
                 && hasGame()) {
             launchGame();
         }
@@ -167,7 +167,7 @@ public class HomeActivity extends AppCompatActivity {
 
     private void setupSettingsTab() {
         final SwitchMaterial autostart = findViewById(R.id.switch_autostart);
-        autostart.setChecked(mPrefs.getBoolean(KEY_AUTOSTART, false));
+        autostart.setChecked(mPrefs.getBoolean(KEY_AUTOSTART, BuildConfig.TIGER_AUTOSTART_PADRAO));
         autostart.setOnCheckedChangeListener((b, checked) ->
                 mPrefs.edit().putBoolean(KEY_AUTOSTART, checked).apply());
 
@@ -214,8 +214,8 @@ public class HomeActivity extends AppCompatActivity {
             final String path = PathUtils.uriToNativePath(this, uri);
             mFolderText.setText(path != null && !path.startsWith("/proc/") ? path : uri.toString());
         } else {
-            mGameTitle.setText(R.string.tiger_no_game);
-            mGameSummary.setText(R.string.tiger_no_game_summary);
+            mGameTitle.setText(getString(R.string.tiger_no_game, getString(R.string.tiger_game_label)));
+            mGameSummary.setText(getString(R.string.tiger_no_game_summary, getString(R.string.tiger_game_label)));
             mBtnMain.setText(R.string.tiger_btn_pick);
             mFolderText.setText(R.string.tiger_folder_none);
         }

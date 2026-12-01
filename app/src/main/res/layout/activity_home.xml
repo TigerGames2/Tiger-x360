@@ -69,7 +69,7 @@
                     android:src="@drawable/ic_tiger_play" />
                 <TextView
                     style="@style/Tiger.CardTitle"
-                    android:text="@string/tiger_card_game" />
+                    android:text="@string/tiger_game_label" />
             </LinearLayout>
 
             <TextView

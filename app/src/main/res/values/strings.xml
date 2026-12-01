@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Tiger X360</string>
 
     <!-- Activity labels -->
     <string name="activity_label_gpu_trace_viewer">GPU Trace Viewer</string>
@@ -37,12 +36,11 @@
     <!-- ===== Tiger X360: tela inicial ===== -->
     <string name="tiger_tab_game">Jogo</string>
     <string name="tiger_tab_settings">Ajustes</string>
-    <string name="tiger_card_game">Meu jogo</string>
-    <string name="tiger_card_performance">Desempenho</string>
+        <string name="tiger_card_performance">Desempenho</string>
     <string name="tiger_card_folder">Arquivo do jogo</string>
     <string name="tiger_card_credits">Créditos</string>
-    <string name="tiger_no_game">Nenhum jogo escolhido</string>
-    <string name="tiger_no_game_summary">Toque em Escolher jogo e selecione o .iso, .xex ou .zar que está no seu celular.</string>
+    <string name="tiger_no_game">%1$s</string>
+    <string name="tiger_no_game_summary">Toque em Escolher jogo e selecione a sua cópia de %1$s (.iso, .xex ou .zar) que está no celular.</string>
     <string name="tiger_summary_fmt">%1$s · %2$s · VSync %3$s</string>
     <string name="tiger_btn_pick">Escolher jogo</string>
     <string name="tiger_btn_play">Jogar</string>

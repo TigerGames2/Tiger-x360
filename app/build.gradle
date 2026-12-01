@@ -2,6 +2,20 @@ plugins {
     id 'com.android.application'
 }
 
+// ---------------------------------------------------------------------------
+// Tiger X360: um APK por jogo.
+// O jogo é escolhido com -Pjogo=<nome> (padrão: pes2013) e as configurações
+// vêm de jogos/<nome>.properties (nome do app, identificador, cores...).
+// ---------------------------------------------------------------------------
+def tigerJogo = (project.findProperty('jogo') ?: 'pes2013').toString().trim()
+def tigerFile = rootProject.file("jogos/${tigerJogo}.properties")
+if (!tigerFile.exists()) {
+    throw new GradleException("Arquivo jogos/${tigerJogo}.properties não encontrado")
+}
+def tiger = new Properties()
+tigerFile.withReader('UTF-8') { tiger.load(it) }
+println "Tiger X360: gerando APK para o jogo '${tigerJogo}' (${tiger.app_nome})"
+
 android {
     namespace 'org.adars.xeo'
     compileSdk 35
@@ -11,12 +25,19 @@ android {
     ndkVersion '26.1.10909125'
 
     defaultConfig {
-        applicationId 'com.tigergames.x360'
+        applicationId tiger.app_id
         // API 24 = Android 7.0, minimum for Vulkan 1.0
         minSdk 24
         targetSdk 35
-        versionCode 1
-        versionName "1.0.0"
+        versionCode tiger.versao_codigo.toInteger()
+        versionName tiger.versao
+
+        // Valores do jogo usados pelo app (vêm de jogos/<nome>.properties)
+        resValue 'string', 'app_name', tiger.app_nome
+        resValue 'string', 'tiger_game_label', tiger.jogo_titulo
+        resValue 'color', 'tiger_yellow', tiger.cor_destaque
+        buildConfigField 'boolean', 'TIGER_AUTOSTART_PADRAO', tiger.abrir_direto.toString()
+        buildConfigField 'String', 'TIGER_JOGO', "\"${tigerJogo}\""
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
