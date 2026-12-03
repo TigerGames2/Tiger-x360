@@ -33,6 +33,27 @@ public class EmulatorActivity extends WindowedAppActivity {
 
     @Override
     protected void onCreate(final Bundle savedInstanceState) {
+        // Pasta de dados do Xenia (config, saves, cache). Sem isso o Xenia tentava
+        // criar "/data/.local/share", que o Android não deixa, e o app fechava
+        // (filesystem_error: Permission denied ["/data/.local"]).
+        {
+            Bundle cvars = getIntent().getBundleExtra(WindowedAppActivity.EXTRA_CVARS);
+            if (cvars == null) {
+                cvars = new Bundle();
+            }
+            if (!cvars.containsKey("storage_root")) {
+                java.io.File base = getExternalFilesDir(null);
+                if (base == null) {
+                    base = getFilesDir();
+                }
+                final java.io.File root = new java.io.File(base, "Xenia");
+                //noinspection ResultOfMethodCallIgnored
+                root.mkdirs();
+                cvars.putString("storage_root", root.getAbsolutePath());
+            }
+            getIntent().putExtra(WindowedAppActivity.EXTRA_CVARS, cvars);
+        }
+
         String uriStr = getIntent().getStringExtra("game_uri");
         if (uriStr != null) {
             Uri gameUri = Uri.parse(uriStr);
