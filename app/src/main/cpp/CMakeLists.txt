@@ -227,6 +227,13 @@ if(XE_ARCH_AMD64_VAL)
   list(FILTER XE_CPU_X64_SRCS EXCLUDE REGEX "_win\\.cc$|test")
   list(APPEND XE_CPU_SRCS ${XE_CPU_X64_SRCS})
 endif()
+# Tiger X360: backend ARM64 (a64) do Xenia Canary. Sem ele o emulador não
+# tinha CPU nos celulares e falhava com "Failed to setup emulator: C0000001".
+if(XE_ARCH_ARM64_VAL)
+  file(GLOB XE_CPU_A64_SRCS "${XE_SRC}/xenia/cpu/backend/a64/*.cc")
+  list(FILTER XE_CPU_A64_SRCS EXCLUDE REGEX "_win\\.cc$|test")
+  list(APPEND XE_CPU_SRCS ${XE_CPU_A64_SRCS})
+endif()
 list(REMOVE_DUPLICATES XE_CPU_SRCS)
 
 # ---------------------------------------------------------------------------

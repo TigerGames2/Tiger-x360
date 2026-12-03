@@ -72,6 +72,8 @@
 
 #if XE_ARCH_AMD64
 #include "xenia/cpu/backend/x64/x64_backend.h"
+#elif XE_ARCH_ARM64
+#include "xenia/cpu/backend/a64/a64_backend.h"
 #endif  // XE_ARCH
 
 DECLARE_int32(user_language);
@@ -186,7 +188,8 @@ X_STATUS Emulator::Setup(
   // Create memory system first, as it is required for other systems.
   memory_ = std::make_unique<Memory>();
   if (!memory_->Initialize()) {
-    return false;
+    XELOGE("Setup: falha ao iniciar a memoria do emulador");
+    return X_STATUS_UNSUCCESSFUL;
   }
 
   // Shared export resolver used to attach and query for HLE exports.
@@ -197,11 +200,17 @@ X_STATUS Emulator::Setup(
   if (cvars::cpu == "x64") {
     backend.reset(new xe::cpu::backend::x64::X64Backend());
   }
+#elif XE_ARCH_ARM64
+  if (cvars::cpu == "a64") {
+    backend.reset(new xe::cpu::backend::a64::A64Backend());
+  }
 #endif  // XE_ARCH
   if (cvars::cpu == "any") {
     if (!backend) {
 #if XE_ARCH_AMD64
       backend.reset(new xe::cpu::backend::x64::X64Backend());
+#elif XE_ARCH_ARM64
+      backend.reset(new xe::cpu::backend::a64::A64Backend());
 #endif  // XE_ARCH
     }
   }
@@ -213,6 +222,7 @@ X_STATUS Emulator::Setup(
   processor_ = std::make_unique<xe::cpu::Processor>(memory_.get(),
                                                     export_resolver_.get());
   if (!processor_->Setup(std::move(backend))) {
+    XELOGE("Setup: falha ao iniciar a CPU (backend JIT)");
     return X_STATUS_UNSUCCESSFUL;
   }
 
@@ -227,6 +237,7 @@ X_STATUS Emulator::Setup(
   // Initialize the GPU.
   graphics_system_ = graphics_system_factory();
   if (!graphics_system_) {
+    XELOGE("Setup: nenhum sistema grafico disponivel (Vulkan)");
     return X_STATUS_NOT_IMPLEMENTED;
   }
 
@@ -249,6 +260,7 @@ X_STATUS Emulator::Setup(
 
   result = input_system_->Setup();
   if (result) {
+    XELOGE("Setup: falha ao iniciar os controles: {:08X}", result);
     return result;
   }
 
@@ -264,6 +276,7 @@ X_STATUS Emulator::Setup(
       display_window_ ? &display_window_->app_context() : nullptr,
       display_window_ != nullptr);
   if (result) {
+    XELOGE("Setup: falha ao iniciar a GPU (Vulkan): {:08X}", result);
     return result;
   }
 
