@@ -24,6 +24,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.FileProvider;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.progressindicator.CircularProgressIndicator;
@@ -33,9 +34,11 @@ import org.adars.xeo.BuildConfig;
 import org.adars.xeo.R;
 import org.adars.xeo.emulator.EmulatorActivity;
 import org.adars.xeo.emulator.WindowedAppActivity;
+import org.adars.xeo.utils.CrashReport;
 import org.adars.xeo.utils.PathUtils;
 
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -63,6 +66,9 @@ public class HomeActivity extends AppCompatActivity {
     private static final String KEY_FPS_LIMIT = "fps_limit";
     private static final String KEY_VSYNC = "vsync";
     private static final String KEY_AUTOSTART = "autostart";
+    /** Fica "true" enquanto o jogo está aberto. Se o app abrir e isso ainda
+     *  estiver "true", é porque o jogo fechou sozinho (crash) da última vez. */
+    private static final String KEY_GAME_RUNNING = "game_running";
 
     // Opções que o usuário pode escolher tocando nos círculos.
     private static final int[] RES_SCALES = {1, 2, 3};
@@ -137,13 +143,29 @@ public class HomeActivity extends AppCompatActivity {
         showTab(true);
         refresh();
 
+        // Proteção: se o jogo fechou sozinho da última vez, NÃO abre direto de novo
+        // (senão o app fica fechando toda vez que abre) e oferece o relatório de erro.
+        final boolean crashedLastTime = mPrefs.getBoolean(KEY_GAME_RUNNING, false);
+        if (crashedLastTime) {
+            mPrefs.edit().putBoolean(KEY_GAME_RUNNING, false).commit();
+            if (savedInstanceState == null) showCrashDialog();
+        }
+
         // Lançamento direto: se o usuário ligou a opção e já escolheu um jogo,
         // abre o jogo assim que o app é aberto (só na primeira vez, não ao girar a tela).
         if (savedInstanceState == null
+                && !crashedLastTime
                 && mPrefs.getBoolean(KEY_AUTOSTART, BuildConfig.TIGER_AUTOSTART_PADRAO)
                 && hasGame()) {
             launchGame();
         }
+    }
+
+    @Override
+    protected void onRestart() {
+        super.onRestart();
+        // Voltamos do jogo sem o app morrer: o jogo fechou normalmente.
+        mPrefs.edit().putBoolean(KEY_GAME_RUNNING, false).apply();
     }
 
     @Override
@@ -177,6 +199,7 @@ public class HomeActivity extends AppCompatActivity {
         findViewById(R.id.btn_advanced).setOnClickListener(v ->
                 startActivity(new Intent(this, SettingsActivity.class)));
         findViewById(R.id.btn_licenses).setOnClickListener(v -> showLicenses());
+        findViewById(R.id.btn_report).setOnClickListener(v -> shareReport(null));
 
         final TextView version = findViewById(R.id.version_text);
         version.setText(getString(R.string.tiger_version_fmt, BuildConfig.VERSION_NAME));
@@ -304,6 +327,25 @@ public class HomeActivity extends AppCompatActivity {
             Toast.makeText(this, R.string.tiger_game_missing, Toast.LENGTH_LONG).show();
             return;
         }
+        // Sem "acesso a todos os arquivos" o Xenia não consegue ler o jogo pelo caminho.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                && !Environment.isExternalStorageManager()
+                && path.startsWith("/storage/")) {
+            requestStorageAccess(false);
+            return;
+        }
+        if (!path.startsWith("/proc/")) {
+            final File file = new File(path);
+            if (!file.exists() || !file.canRead()) {
+                new AlertDialog.Builder(this)
+                        .setTitle(R.string.tiger_game_missing)
+                        .setMessage(getString(R.string.tiger_game_unreadable, path))
+                        .setPositiveButton(R.string.tiger_btn_change, (d, w) -> pickGame())
+                        .setNegativeButton(R.string.tiger_close, null)
+                        .show();
+                return;
+            }
+        }
 
         // Estes nomes são as "cvars" (configurações) do Xenia.
         final int scale = mPrefs.getInt(KEY_RES_SCALE, 1);
@@ -319,7 +361,53 @@ public class HomeActivity extends AppCompatActivity {
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         intent.putExtra(WindowedAppActivity.EXTRA_CVARS, cvars);
         intent.putExtra("game_uri", uri.toString());
+        // Marca que o jogo está aberto (commit = grava na hora, antes de um possível crash).
+        mPrefs.edit().putBoolean(KEY_GAME_RUNNING, true).commit();
         startActivity(intent);
+    }
+
+    // -------------------------------------------------------------------------
+    // Relatório de erro (quando o jogo fecha sozinho)
+    // -------------------------------------------------------------------------
+
+    private void showCrashDialog() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.tiger_crash_title)
+                .setMessage(R.string.tiger_crash_message)
+                .setPositiveButton(R.string.tiger_crash_send, (d, w) ->
+                        shareReport("O jogo fechou sozinho na última vez que foi aberto."))
+                .setNegativeButton(R.string.tiger_close, null)
+                .show();
+    }
+
+    /** Gera o relatório (em segundo plano) e abre o "Compartilhar" do Android. */
+    private void shareReport(@Nullable final String extraInfo) {
+        Toast.makeText(this, R.string.tiger_report_making, Toast.LENGTH_SHORT).show();
+        final String info = (extraInfo != null ? extraInfo + "\n" : "")
+                + "Jogo: " + mPrefs.getString(KEY_GAME_NAME, "(nenhum)")
+                + "\nResolução x" + mPrefs.getInt(KEY_RES_SCALE, 1)
+                + " | FPS " + mPrefs.getInt(KEY_FPS_LIMIT, 60)
+                + " | VSync " + mPrefs.getBoolean(KEY_VSYNC, true)
+                + " | Acesso a arquivos " + (Build.VERSION.SDK_INT < Build.VERSION_CODES.R
+                        || Environment.isExternalStorageManager());
+        new Thread(() -> {
+            final File report = CrashReport.write(getApplicationContext(), info);
+            runOnUiThread(() -> {
+                if (isFinishing()) return;
+                if (report == null) {
+                    Toast.makeText(this, R.string.tiger_report_failed, Toast.LENGTH_LONG).show();
+                    return;
+                }
+                final Uri uri = FileProvider.getUriForFile(
+                        this, getPackageName() + ".fileprovider", report);
+                final Intent send = new Intent(Intent.ACTION_SEND);
+                send.setType("text/plain");
+                send.putExtra(Intent.EXTRA_STREAM, uri);
+                send.putExtra(Intent.EXTRA_SUBJECT, report.getName());
+                send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivity(Intent.createChooser(send, getString(R.string.tiger_crash_send)));
+            });
+        }, "tiger-relatorio").start();
     }
 
     // -------------------------------------------------------------------------

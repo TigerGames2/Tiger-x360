@@ -261,6 +261,11 @@
                 android:text="@string/tiger_set_advanced" />
 
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_report"
+                style="@style/Tiger.SettingsButton"
+                android:text="@string/tiger_set_report" />
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_licenses"
                 style="@style/Tiger.SettingsButton"
                 android:text="@string/tiger_set_licenses" />

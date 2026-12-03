@@ -5,4 +5,6 @@
     <!-- External storage (game ISOs) — scoped access only on API 29+ -->
     <external-path name="external_storage" path="." />
     <external-files-path name="external_app" path="." />
+    <!-- Relatórios de erro (cache/relatorios) -->
+    <cache-path name="cache" path="." />
 </paths>

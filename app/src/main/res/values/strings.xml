@@ -67,4 +67,11 @@
     <string name="tiger_storage_ok">O acesso aos arquivos já está liberado.</string>
     <string name="tiger_game_missing">Não achei o arquivo do jogo. Escolha de novo.</string>
     <string name="tiger_close">Fechar</string>
+    <string name="tiger_game_unreadable">O app não conseguiu ler este arquivo:\n%1$s\n\nConfira se ele ainda está no celular e se o acesso aos arquivos está liberado em Ajustes.</string>
+    <string name="tiger_crash_title">O jogo fechou sozinho</string>
+    <string name="tiger_crash_message">Na última vez, o jogo fechou com um erro. Por segurança, o app não abriu o jogo direto desta vez.\n\nToque em Enviar relatório e mande o arquivo para quem está te ajudando. Ele mostra o motivo do erro.</string>
+    <string name="tiger_crash_send">Enviar relatório</string>
+    <string name="tiger_report_making">Preparando o relatório de erro…</string>
+    <string name="tiger_report_failed">Não deu para criar o relatório.</string>
+    <string name="tiger_set_report">Enviar relatório de erro</string>
 </resources>
