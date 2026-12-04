@@ -743,12 +743,23 @@ void EmulatorApp::EmulatorThread() {
     path = cvars::target;
   }
 
+  XELOGI("Tiger: jogo recebido (target) = '{}'", path);
+  if (path.empty()) {
+    XELOGE("Tiger: nenhum jogo foi passado para o emulador (target vazio)");
+  }
   if (!path.empty()) {
     // Normalize the path and make absolute.
     auto abs_path = std::filesystem::absolute(path);
+    XELOGI("Tiger: arquivo existe? {}", std::filesystem::exists(abs_path));
 
-    result = app_context().CallInUIThread(
-        [this, abs_path]() { return emulator_window_->RunTitle(abs_path); });
+    result = app_context().CallInUIThread([this, abs_path]() {
+      XELOGI("Tiger: chamando RunTitle na thread da interface");
+      auto run_result = emulator_window_->RunTitle(abs_path);
+      XELOGI("Tiger: RunTitle terminou com {:08X}", run_result);
+      return run_result;
+    });
+    XELOGI("Tiger: pedido de abrir o jogo enviado (CallInUIThread={})",
+           static_cast<int>(result));
     if (XFAILED(result)) {
       xe::FatalError(fmt::format("Failed to launch target: {:08X}", result));
       app_context().RequestDeferredQuit();

@@ -319,6 +319,7 @@ X_STATUS Emulator::TerminateTitle() {
 
 #ifdef XE_HAS_STFS_CONTAINER_DEVICE
 X_STATUS Emulator::LaunchPath(const std::filesystem::path& path) {
+  XELOGI("Tiger: LaunchPath {}", xe::path_to_utf8(path));
   // Try to determine the format by reading magic bytes
   std::ifstream file(path, std::ios::binary);
   uint32_t magic = 0;
@@ -548,6 +549,7 @@ Emulator::FileSignatureType Emulator::GetFileSignature(
 }
 
 X_STATUS Emulator::LaunchPath(const std::filesystem::path& path) {
+  XELOGI("Tiger: LaunchPath {}", xe::path_to_utf8(path));
   X_STATUS mount_result = X_STATUS_SUCCESS;
 
   switch (GetFileSignature(path)) {
