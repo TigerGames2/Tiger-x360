@@ -596,10 +596,12 @@ void EmulatorApp::EmulatorThread() {
     return;
   }
 
+  XELOGI("Tiger: Setup retornou OK, preparando a tela");
   app_context().CallInUIThread(
       [this]() { emulator_window_->SetupGraphicsSystemPresenterPainting(); });
 
   const auto fs = emulator_->file_system();
+  XELOGI("Tiger: montando pastas do emulador");
 
   if (cvars::mount_scratch) {
     auto scratch_device = std::make_unique<xe::vfs::HostPathDevice>(
@@ -733,6 +735,7 @@ void EmulatorApp::EmulatorThread() {
     }
   });
 
+  XELOGI("Tiger: pastas OK, ativando controles");
   // Enable emulator input now that the emulator is properly loaded.
   app_context().CallInUIThread(
       [this]() { emulator_window_->OnEmulatorInitialized(); });

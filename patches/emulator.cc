@@ -282,13 +282,16 @@ X_STATUS Emulator::Setup(
     XELOGE("Setup: falha ao iniciar a GPU (Vulkan): {:08X}", result);
     return result;
   }
+  XELOGI("Setup: GPU OK, iniciando o audio");
 
   if (audio_system_) {
     result = audio_system_->Setup(kernel_state_.get());
     if (result) {
+      XELOGE("Setup: falha ao iniciar o audio: {:08X}", result);
       return result;
     }
   }
+  XELOGI("Setup: audio OK, carregando modulos do kernel");
 
 #define LOAD_KERNEL_MODULE(t) \
   static_cast<void>(kernel_state_->LoadKernelModule<kernel::t>())
@@ -297,9 +300,11 @@ X_STATUS Emulator::Setup(
   LOAD_KERNEL_MODULE(xam::XamModule);
   LOAD_KERNEL_MODULE(xbdm::XbdmModule);
 #undef LOAD_KERNEL_MODULE
+  XELOGI("Setup: modulos do kernel OK");
 
   // Initialize emulator fallback exception handling last.
   ExceptionHandler::Install(Emulator::ExceptionCallbackThunk, this);
+  XELOGI("Setup: concluido");
 
   return result;
 }
