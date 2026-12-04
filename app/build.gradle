@@ -38,6 +38,8 @@ android {
         resValue 'color', 'tiger_yellow', tiger.cor_destaque
         buildConfigField 'boolean', 'TIGER_AUTOSTART_PADRAO', tiger.abrir_direto.toString()
         buildConfigField 'String', 'TIGER_JOGO', "\"${tigerJogo}\""
+        // Commit do GitHub que gerou este APK (aparece no relatório de erro)
+        buildConfigField 'String', 'TIGER_COMMIT', "\"${(System.getenv('GITHUB_SHA') ?: 'local').take(7)}\""
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 

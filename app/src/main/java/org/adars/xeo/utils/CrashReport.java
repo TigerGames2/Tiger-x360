@@ -49,7 +49,7 @@ public final class CrashReport {
         try (Writer w = new OutputStreamWriter(new FileOutputStream(out), StandardCharsets.UTF_8)) {
             w.write("=== Relatório de erro ===\n");
             w.write("App: " + BuildConfig.APPLICATION_ID + " " + BuildConfig.VERSION_NAME
-                    + " (jogo: " + BuildConfig.TIGER_JOGO + ")\n");
+                    + " (jogo: " + BuildConfig.TIGER_JOGO + ", build " + BuildConfig.TIGER_COMMIT + ")\n");
             w.write("Celular: " + Build.MANUFACTURER + " " + Build.MODEL
                     + " | Android " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")\n");
             w.write("Processador: " + String.join(", ", Build.SUPPORTED_ABIS) + "\n");

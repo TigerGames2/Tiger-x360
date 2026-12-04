@@ -202,7 +202,7 @@ public class HomeActivity extends AppCompatActivity {
         findViewById(R.id.btn_report).setOnClickListener(v -> shareReport(null));
 
         final TextView version = findViewById(R.id.version_text);
-        version.setText(getString(R.string.tiger_version_fmt, BuildConfig.VERSION_NAME));
+        version.setText(getString(R.string.tiger_version_fmt, BuildConfig.VERSION_NAME + " (" + BuildConfig.TIGER_COMMIT + ")"));
     }
 
     // -------------------------------------------------------------------------

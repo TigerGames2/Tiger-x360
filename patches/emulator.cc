@@ -169,6 +169,7 @@ X_STATUS Emulator::Setup(
     std::function<std::vector<std::unique_ptr<hid::InputDriver>>(ui::Window*)>
         input_driver_factory) {
   X_STATUS result = X_STATUS_UNSUCCESSFUL;
+  XELOGI("Setup: Tiger X360 iniciando o emulador (cpu={})", cvars::cpu);
 
   display_window_ = display_window;
   imgui_drawer_ = imgui_drawer;
@@ -196,6 +197,7 @@ X_STATUS Emulator::Setup(
   export_resolver_ = std::make_unique<xe::cpu::ExportResolver>();
 
   std::unique_ptr<xe::cpu::backend::Backend> backend;
+  XELOGI("Setup: memoria OK, escolhendo o backend da CPU");
 #if XE_ARCH_AMD64
   if (cvars::cpu == "x64") {
     backend.reset(new xe::cpu::backend::x64::X64Backend());
@@ -219,6 +221,7 @@ X_STATUS Emulator::Setup(
   }
 
   // Initialize the CPU.
+  XELOGI("Setup: backend da CPU = {}", backend ? "criado" : "NENHUM");
   processor_ = std::make_unique<xe::cpu::Processor>(memory_.get(),
                                                     export_resolver_.get());
   if (!processor_->Setup(std::move(backend))) {
