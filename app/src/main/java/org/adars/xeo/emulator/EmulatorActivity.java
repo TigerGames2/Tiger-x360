@@ -51,6 +51,12 @@ public class EmulatorActivity extends WindowedAppActivity {
                 root.mkdirs();
                 cvars.putString("storage_root", root.getAbsolutePath());
             }
+            // O decodificador de áudio XMA "new" usa o FFmpeg, que no Android
+            // vem desligado (stubs) e travava a inicialização do emulador.
+            // O "fake" não usa FFmpeg: o jogo roda, mas sem música/efeitos XMA.
+            if (!cvars.containsKey("xma_decoder")) {
+                cvars.putString("xma_decoder", "fake");
+            }
             getIntent().putExtra(WindowedAppActivity.EXTRA_CVARS, cvars);
         }
 
