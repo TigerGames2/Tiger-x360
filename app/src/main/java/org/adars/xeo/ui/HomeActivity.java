@@ -93,10 +93,10 @@ public class HomeActivity extends AppCompatActivity {
     private View mStatVsync;
 
     /** Seletor de arquivo do Android, para o usuário escolher o jogo. */
-    private final ActivityResultLauncher<String[]> mPickGame =
+    private final ActivityResultLauncher<Uri> mPickGame =
             registerForActivityResult(
-                    new ActivityResultContracts.OpenDocument(),
-                    this::onGamePicked);
+                    new ActivityResultContracts.OpenDocumentTree(),
+                    this::onGameFolderPicked);
 
     // -------------------------------------------------------------------------
     // Ciclo de vida
@@ -283,24 +283,83 @@ public class HomeActivity extends AppCompatActivity {
 
     private void pickGame() {
         requestStorageAccess(false);
-        // "*/*" porque o Android não conhece os tipos .iso/.xex/.zar.
-        mPickGame.launch(new String[]{"*/*"});
+        // O usuário escolhe a PASTA do jogo (onde está o default.xex ou a .iso).
+        // Assim o emulador recebe um caminho de verdade e consegue ler todos os
+        // outros arquivos do jogo que ficam nessa pasta.
+        mPickGame.launch(null);
     }
 
-    private void onGamePicked(@Nullable final Uri uri) {
-        if (uri == null) return;
-        try {
-            // Guarda a permissão de leitura para funcionar depois de reiniciar o celular.
-            getContentResolver().takePersistableUriPermission(
-                    uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        } catch (final SecurityException ignored) {
-            // Alguns provedores não deixam guardar a permissão; seguimos mesmo assim.
+    private void onGameFolderPicked(@Nullable final Uri treeUri) {
+        if (treeUri == null) return;
+        final File folder = treeUriToFolder(treeUri);
+        if (folder == null || !folder.isDirectory()) {
+            Toast.makeText(this, R.string.tiger_folder_unsupported, Toast.LENGTH_LONG).show();
+            return;
+        }
+        final File game = findGameFile(folder);
+        if (game == null) {
+            new AlertDialog.Builder(this)
+                    .setTitle(R.string.tiger_game_missing)
+                    .setMessage(getString(R.string.tiger_folder_no_game, folder.getAbsolutePath()))
+                    .setPositiveButton(R.string.tiger_btn_change, (d, w) -> pickGame())
+                    .setNegativeButton(R.string.tiger_close, null)
+                    .show();
+            return;
         }
         mPrefs.edit()
-                .putString(KEY_GAME_URI, uri.toString())
-                .putString(KEY_GAME_NAME, prettyName(uri))
+                .putString(KEY_GAME_URI, Uri.fromFile(game).toString())
+                .putString(KEY_GAME_NAME, folder.getName())
                 .apply();
         refresh();
+    }
+
+    /**
+     * Converte a pasta escolhida no seletor do Android num caminho de verdade.
+     * Ex.: "primary:Download/PES 2013" vira "/storage/emulated/0/Download/PES 2013";
+     * num cartão SD, "1234-ABCD:Jogos" vira "/storage/1234-ABCD/Jogos".
+     */
+    @Nullable
+    private static File treeUriToFolder(@NonNull final Uri treeUri) {
+        final String docId;
+        try {
+            docId = android.provider.DocumentsContract.getTreeDocumentId(treeUri);
+        } catch (final IllegalArgumentException e) {
+            return null;
+        }
+        if (docId == null) return null;
+        if (docId.startsWith("raw:")) return new File(docId.substring(4));
+        final int colon = docId.indexOf(':');
+        if (colon < 0) return null;
+        final String volume = docId.substring(0, colon);
+        final String rel = docId.substring(colon + 1);
+        final File base = "primary".equalsIgnoreCase(volume)
+                ? Environment.getExternalStorageDirectory()
+                : new File("/storage/" + volume);
+        return rel.isEmpty() ? base : new File(base, rel);
+    }
+
+    /** Procura o arquivo do jogo na pasta: default.xex, ou uma .iso/.xex/.zar. */
+    @Nullable
+    private static File findGameFile(@NonNull final File folder) {
+        final File xex = new File(folder, "default.xex");
+        if (xex.isFile()) return xex;
+        final File[] files = folder.listFiles();
+        if (files == null) return null;
+        for (final String ext : new String[]{".iso", ".zar", ".xex"}) {
+            for (final File f : files) {
+                if (f.isFile() && f.getName().toLowerCase(java.util.Locale.ROOT).endsWith(ext)) {
+                    return f;
+                }
+            }
+        }
+        // Um nível abaixo (ex.: a pasta escolhida tem uma subpasta com o jogo).
+        for (final File f : files) {
+            if (f.isDirectory()) {
+                final File sub = new File(f, "default.xex");
+                if (sub.isFile()) return sub;
+            }
+        }
+        return null;
     }
 
     /** Transforma "Meu Jogo (USA).iso" em "Meu Jogo (USA)". */
