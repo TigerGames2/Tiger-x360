@@ -104,7 +104,7 @@ public final class CrashReport {
     private static void writeLogcat(@NonNull final Writer w) throws IOException {
         try {
             final Process p = new ProcessBuilder(
-                    "logcat", "-d", "-v", "threadtime", "-t", "4000")
+                    "logcat", "-d", "-v", "threadtime", "-t", "20000")
                     .redirectErrorStream(true).start();
             try (BufferedReader r = new BufferedReader(
                     new InputStreamReader(p.getInputStream(), StandardCharsets.UTF_8))) {

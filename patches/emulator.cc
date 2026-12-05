@@ -1538,6 +1538,7 @@ X_STATUS Emulator::CompleteLaunch(const std::filesystem::path& path,
   // Allow xam to request module loads.
   auto xam = kernel_state()->GetKernelModule<kernel::xam::XamModule>("xam.xex");
 
+  XELOGI("Tiger: CompleteLaunch - antes de carregar o modulo");
   XELOGI("Launching module {}", module_path);
   auto module = kernel_state_->LoadUserModule(module_path);
   if (!module) {
@@ -1545,6 +1546,7 @@ X_STATUS Emulator::CompleteLaunch(const std::filesystem::path& path,
     return X_STATUS_NOT_FOUND;
   }
 
+  XELOGI("Tiger: CompleteLaunch - modulo carregado");
   // Grab the current title ID.
   xex2_opt_execution_info* info = nullptr;
   module->GetOptHeader(XEX_HEADER_EXECUTION_INFO, &info);
@@ -1646,17 +1648,23 @@ X_STATUS Emulator::CompleteLaunch(const std::filesystem::path& path,
   // the initial seconds - for instance, sound from an intro video may start
   // playing before the video can be seen if doing this in parallel with the
   // main thread.
+  XELOGI("Tiger: CompleteLaunch - iniciando shaders");
   on_shader_storage_initialization(true);
   graphics_system_->InitializeShaderStorage(cache_root_, title_id_.value(),
                                             true);
+  XELOGI("Tiger: CompleteLaunch - shaders OK");
   on_shader_storage_initialization(false);
 
+  XELOGI("Tiger: CompleteLaunch - criando a thread principal do jogo");
   auto main_thread = kernel_state_->LaunchModule(module);
   if (!main_thread) {
+    XELOGE("Tiger: CompleteLaunch - LaunchModule FALHOU");
     return X_STATUS_UNSUCCESSFUL;
   }
+  XELOGI("Tiger: CompleteLaunch - thread principal criada");
   main_thread_ = main_thread;
   on_launch(title_id_.value(), title_name_);
+  XELOGI("Tiger: CompleteLaunch - concluido");
 
   return X_STATUS_SUCCESS;
 }

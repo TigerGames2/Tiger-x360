@@ -57,6 +57,10 @@ public class EmulatorActivity extends WindowedAppActivity {
             if (!cvars.containsKey("xma_decoder")) {
                 cvars.putString("xma_decoder", "fake");
             }
+            // Diagnóstico: log mais detalhado (3 = debug) para achar onde trava.
+            if (!cvars.containsKey("log_level")) {
+                cvars.putInt("log_level", 3);
+            }
             getIntent().putExtra(WindowedAppActivity.EXTRA_CVARS, cvars);
         }
 
