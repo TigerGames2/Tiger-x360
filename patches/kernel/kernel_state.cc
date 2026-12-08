@@ -464,19 +464,29 @@ void KernelState::SetExecutableModule(object_ref<UserModule> module) {
 
   xex2_opt_tls_info* tls_header = nullptr;
   executable_module_->GetOptHeader(XEX_HEADER_TLS_INFO, &tls_header);
+  XELOGI("Tiger: SetExecutableModule - cabecalho TLS = {}",
+         static_cast<void*>(tls_header));
   if (tls_header) {
+    XELOGI("Tiger: TLS slots={} data_size={:X} raw_addr={:08X} raw_size={:X}",
+           static_cast<uint32_t>(tls_header->slot_count),
+           static_cast<uint32_t>(tls_header->data_size),
+           static_cast<uint32_t>(tls_header->raw_data_address),
+           static_cast<uint32_t>(tls_header->raw_data_size));
     title_process->tls_static_data_address = tls_header->raw_data_address;
     title_process->tls_data_size = tls_header->data_size;
     title_process->tls_raw_data_size = tls_header->raw_data_size;
     title_process->tls_slot_size = tls_header->slot_count * 4;
     SetProcessTLSVars(title_process, tls_header->slot_count,
                       tls_header->data_size, tls_header->raw_data_address);
+    XELOGI("Tiger: SetExecutableModule - TLS OK");
   }
 
   uint32_t kernel_stacksize = 0;
 
   executable_module_->GetOptHeader(XEX_HEADER_DEFAULT_STACK_SIZE,
                                    &kernel_stacksize);
+  XELOGI("Tiger: SetExecutableModule - pilha do kernel {:X}",
+         kernel_stacksize);
   if (kernel_stacksize) {
     kernel_stacksize = (kernel_stacksize + 4095) & 0xFFFFF000;
     if (kernel_stacksize < 0x4000) {
@@ -1456,12 +1466,17 @@ void KernelState::SetProcessTLSVars(X_KPROCESS* process, int num_slots,
   process->tls_static_data_address = tls_static_data_address;
   process->tls_slot_size = 4 * slots_padded;
   uint32_t count_div32 = slots_padded / 32;
+  // Tiger: nunca escrever fora do bitmap (8 palavras = 256 slots).
+  if (count_div32 > 8) {
+    XELOGW("Tiger: TLS com {} slots, limitando a 256", num_slots);
+    count_div32 = 8;
+  }
   for (unsigned word_index = 0; word_index < count_div32; ++word_index) {
     process->tls_slot_bitmap[word_index] = -1;
   }
 
   // set remainder of bitset
-  if (((num_slots + 3) & 0x1C) != 0) {
+  if (count_div32 < 8 && ((num_slots + 3) & 0x1C) != 0) {
     process->tls_slot_bitmap[count_div32] = -1
                                             << (32 - ((num_slots + 3) & 0x1C));
   }
