@@ -541,6 +541,7 @@ target_link_libraries(xeo
 # ---------------------------------------------------------------------------
 if(CMAKE_BUILD_TYPE STREQUAL "Release")
   add_custom_command(TARGET xeo POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy "$<TARGET_FILE:xeo>" "${CMAKE_BINARY_DIR}/tiger-libxeo-com-simbolos.so"
     COMMAND ${CMAKE_STRIP} --strip-unneeded "$<TARGET_FILE:xeo>"
     COMMENT "Stripping libxeo.so")
 endif()

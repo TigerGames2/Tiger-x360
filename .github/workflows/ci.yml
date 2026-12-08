@@ -120,7 +120,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: tiger-x360-symbols-${{ github.sha }}
-          path: app/build/intermediates/merged_native_libs/release/
+          path: |
+            app/build/intermediates/merged_native_libs/release/
+            app/.cxx/**/tiger-libxeo-com-simbolos.so
           retention-days: 14
         continue-on-error: true
 

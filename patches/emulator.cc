@@ -74,7 +74,102 @@
 #include "xenia/cpu/backend/x64/x64_backend.h"
 #elif XE_ARCH_ARM64
 #include "xenia/cpu/backend/a64/a64_backend.h"
-#endif  // XE_ARCH
+#endif
+
+#if XE_PLATFORM_ANDROID
+#include <android/log.h>
+#include <dlfcn.h>
+#include <cstring>
+#include <pthread.h>
+#include <signal.h>
+#include <ucontext.h>
+#include <unistd.h>
+#include <atomic>
+#include <thread>
+
+namespace {
+// Tiger: "vigia" de diagnóstico. Se a thread da interface ficar presa
+// abrindo o jogo, manda um sinal para ela e escreve no logcat onde ela está.
+std::atomic<bool> tiger_watch_done{false};
+uintptr_t tiger_stack_lo = 0, tiger_stack_hi = 0;
+
+void TigerLogFrame(int i, uintptr_t pc) {
+  Dl_info info{};
+  if (dladdr(reinterpret_cast<void*>(pc), &info) && info.dli_fname) {
+    const char* lib = strrchr(info.dli_fname, '/');
+    lib = lib ? lib + 1 : info.dli_fname;
+    __android_log_print(
+        ANDROID_LOG_ERROR, "TigerWatch", "#%02d pc %zx %s+0x%zx (%s+0x%zx)", i,
+        static_cast<size_t>(pc), lib,
+        static_cast<size_t>(pc - reinterpret_cast<uintptr_t>(info.dli_fbase)),
+        info.dli_sname ? info.dli_sname : "?",
+        static_cast<size_t>(info.dli_saddr
+                                ? pc - reinterpret_cast<uintptr_t>(info.dli_saddr)
+                                : 0));
+  } else {
+    __android_log_print(ANDROID_LOG_ERROR, "TigerWatch", "#%02d pc %zx ???",
+                        i, static_cast<size_t>(pc));
+  }
+}
+
+void TigerWatchSignal(int, siginfo_t*, void* ctx) {
+#if XE_ARCH_ARM64
+  auto* uc = static_cast<ucontext_t*>(ctx);
+  uintptr_t pc = uc->uc_mcontext.pc;
+  uintptr_t lr = uc->uc_mcontext.regs[30];
+  uintptr_t fp = uc->uc_mcontext.regs[29];
+  __android_log_print(ANDROID_LOG_ERROR, "TigerWatch",
+                      "thread da interface presa - pilha:");
+  TigerLogFrame(0, pc);
+  TigerLogFrame(1, lr);
+  for (int i = 2; i < 40; ++i) {
+    if (!fp || (fp & 7) || fp < tiger_stack_lo || fp + 16 > tiger_stack_hi) {
+      break;
+    }
+    auto* frame = reinterpret_cast<uintptr_t*>(fp);
+    uintptr_t next_fp = frame[0];
+    uintptr_t ret = frame[1];
+    if (!ret) break;
+    TigerLogFrame(i, ret);
+    if (next_fp <= fp) break;
+    fp = next_fp;
+  }
+#endif
+}
+
+void TigerStartWatch() {
+  pthread_attr_t attr;
+  if (pthread_getattr_np(pthread_self(), &attr) == 0) {
+    void* addr = nullptr;
+    size_t size = 0;
+    pthread_attr_getstack(&attr, &addr, &size);
+    tiger_stack_lo = reinterpret_cast<uintptr_t>(addr);
+    tiger_stack_hi = tiger_stack_lo + size;
+    pthread_attr_destroy(&attr);
+  }
+  int sig = SIGRTMAX - 2;
+  struct sigaction action {};
+  action.sa_flags = SA_SIGINFO | SA_RESTART;
+  action.sa_sigaction = TigerWatchSignal;
+  sigemptyset(&action.sa_mask);
+  sigaction(sig, &action, nullptr);
+  tiger_watch_done = false;
+  pthread_t ui = pthread_self();
+  std::thread([ui, sig]() {
+    for (int round = 0; round < 4; ++round) {
+      for (int t = 0; t < 40 && !tiger_watch_done; ++t) {
+        usleep(100 * 1000);
+      }
+      if (tiger_watch_done) return;
+      __android_log_print(ANDROID_LOG_ERROR, "TigerWatch",
+                          "abertura do jogo parada ha %d s", (round + 1) * 4);
+      pthread_kill(ui, sig);
+    }
+  }).detach();
+}
+}  // namespace
+#endif  // XE_PLATFORM_ANDROID
+  // XE_ARCH
 
 DECLARE_int32(user_language);
 
@@ -1656,7 +1751,13 @@ X_STATUS Emulator::CompleteLaunch(const std::filesystem::path& path,
   on_shader_storage_initialization(false);
 
   XELOGI("Tiger: CompleteLaunch - criando a thread principal do jogo");
+#if XE_PLATFORM_ANDROID
+  TigerStartWatch();
+#endif
   auto main_thread = kernel_state_->LaunchModule(module);
+#if XE_PLATFORM_ANDROID
+  tiger_watch_done = true;
+#endif
   if (!main_thread) {
     XELOGE("Tiger: CompleteLaunch - LaunchModule FALHOU");
     return X_STATUS_UNSUCCESSFUL;
