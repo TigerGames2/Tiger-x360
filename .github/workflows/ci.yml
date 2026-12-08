@@ -108,6 +108,17 @@ jobs:
         run: |
           ./gradlew assembleRelease -Pjogo="$JOGO" --no-daemon --stacktrace
 
+      - name: Tabela de simbolos (para ler o relatorio do vigia)
+        if: always()
+        run: |
+          LIB=$(find app/.cxx -name tiger-libxeo-com-simbolos.so | head -1)
+          echo "lib: $LIB"
+          NM=$(find "$ANDROID_NDK_HOME" "$ANDROID_SDK_ROOT/ndk" -name llvm-nm -type f 2>/dev/null | head -1)
+          echo "nm: $NM"
+          if [ -n "$LIB" ] && [ -n "$NM" ]; then
+            "$NM" -n -C --defined-only "$LIB" | grep -i " t " | sed 's/^/SYM /'
+          fi
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:

@@ -58,7 +58,7 @@ endif()
 add_compile_options(
   -Wall -Wextra -Wno-unused-parameter -Wno-unused-variable
   -Wno-missing-field-initializers -Wno-sign-compare
-  -ffunction-sections -fdata-sections
+  -fvisibility=hidden -ffunction-sections -fdata-sections
   -fexceptions -frtti
 )
 add_link_options(-Wl,--gc-sections)

@@ -134,6 +134,21 @@ void TigerWatchSignal(int, siginfo_t*, void* ctx) {
     if (next_fp <= fp) break;
     fp = next_fp;
   }
+  // Varredura simples da pilha: endereços que parecem retornos no libxeo.
+  uintptr_t sp = uc->uc_mcontext.sp;
+  int found = 0;
+  for (uintptr_t a = sp & ~uintptr_t(7);
+       a + 8 <= tiger_stack_hi && a < sp + 64 * 1024 && found < 40; a += 8) {
+    uintptr_t v = *reinterpret_cast<uintptr_t*>(a);
+    Dl_info info{};
+    if (v && dladdr(reinterpret_cast<void*>(v), &info) && info.dli_fname &&
+        strstr(info.dli_fname, "libxeo")) {
+      __android_log_print(ANDROID_LOG_ERROR, "TigerWatch", "scan libxeo+0x%zx",
+                          static_cast<size_t>(
+                              v - reinterpret_cast<uintptr_t>(info.dli_fbase)));
+      ++found;
+    }
+  }
 #endif
 }
 
